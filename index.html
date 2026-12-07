@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Задачи на объектах</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#d9dde5;--ac:#2f6fed;--ok:#2e9e5b;--no:#d6453d;--plan:#fbfbf8}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1e232d;--tx:#e8ebf1;--mut:#9aa3b5;--bd:#333a48;--plan:#262c38}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{flex:1;min-width:140px}.nav{display:flex;gap:6px;flex-wrap:wrap}
+.hint{color:var(--mut);font-size:13px}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;min-width:0}
+#admin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:12px;max-width:1300px;margin:auto}
+@media(max-width:800px){#admin{grid-template-columns:1fr}}
+#worker,#login{max-width:480px;margin:auto;padding:12px}#worker .card{margin-bottom:10px}
+#reports,#people{max-width:1200px;margin:auto;padding:12px}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:14px;margin:16px 0 6px}
+.pw{overflow:auto;border:1px solid var(--bd);border-radius:8px;background:var(--plan)}#pw{height:60vh}#wpw{height:250px}
+svg.pl{display:block;max-width:none}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:56px;resize:vertical}
+button{padding:9px 14px;border:0;border-radius:7px;background:var(--ac);color:#fff;font:inherit;cursor:pointer;min-height:40px}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}button.ok{background:var(--ok)}button.no{background:var(--no)}button:disabled{opacity:.45}
+button.big{width:100%;min-height:48px}.nav button.on,.tabs button.on{background:var(--ac);color:#fff}
+.nav button:not(.on){background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.tools button{padding:6px 10px;min-height:34px}
+.pinrow{display:flex;gap:8px;align-items:center;margin-top:6px}.pinrow button{padding:6px 10px;min-height:34px}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font:700 12px/24px system-ui;text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:9px 4px;font-size:13px}.tabs button:not(.on){background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.task{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:8px}.task.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.th{cursor:pointer}.sub{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}.sub.open{background:var(--bg);border-radius:6px;padding:8px}
+.sh{cursor:pointer}.det{margin:6px 0 0 32px}.badge{font-size:12px;color:#fff;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.log{color:var(--mut);font-size:12px;margin-top:3px}.chat{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)}
+.msg{background:var(--bg);border-radius:8px;padding:6px 8px;margin-top:5px;font-size:13px}.msg i{color:var(--mut);font-style:normal;font-size:12px;display:block}
+img.ph{max-width:100%;border-radius:8px;margin-top:6px}.item{cursor:pointer;margin-bottom:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:13px}.tbl th,.tbl td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left;white-space:nowrap}.tbl input{min-width:120px;padding:5px}
+.scroll{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}.kpi{border:1px solid var(--bd);border-radius:8px;padding:8px}.kpi b{display:block;font-size:20px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:9;font-size:14px}
+</style></head><body>
+<header><b id="ttl">Задачи на объектах</b><div class="nav" id="nav" hidden></div><span class="hint" id="who"></span><button class="sec" id="out" hidden>Выйти</button></header>
+
+<div id="login" hidden><div class="card"><h2>Вход</h2><p class="hint">Введите почту, на неё придёт ссылка для входа. Пароль не нужен.</p>
+<label>Почта</label><input id="em" type="email" autocomplete="email" placeholder="name@gmail.com"><div class="row"><button class="big" id="go">Получить ссылку</button></div><p id="lmsg" class="hint"></p></div></div>
+<div id="noacc" class="card" style="max-width:480px;margin:12px auto" hidden><b>Нет доступа</b><p class="hint">Ваша почта не найдена среди активных людей. Обратитесь к руководителю.</p></div>
+
+<div id="admin" hidden>
+<section class="card"><div class="row" style="margin:0 0 8px"><select id="siteSel" style="width:auto;flex:1;min-width:140px"></select><button class="sec tools" id="newSiteBtn">+ Объект</button></div>
+<div id="newSite" hidden class="row" style="margin:0 0 8px"><input id="sn" placeholder="Название объекта" style="flex:1;min-width:140px"><input id="sa" placeholder="Адрес" style="flex:1;min-width:140px"><button id="siteAdd">Создать</button></div>
+<div class="row tools" style="margin:0 0 8px"><button class="sec" id="impBtn">Импорт плана (JPG, PNG, PDF)</button><input id="file" type="file" accept="image/*,application/pdf" hidden>
+<button class="sec" onclick="zm(.8)" aria-label="Уменьшить">−</button><button class="sec" onclick="zm(1.25)" aria-label="Увеличить">+</button><button class="sec" onclick="fit()">По ширине</button><button class="sec" onclick="setZ(1)">100%</button>
+<span id="pgbox" hidden>Стр. <input id="pg" type="number" min="1" value="1" style="width:70px;padding:6px"> из <span id="pgn"></span></span></div>
+<p class="hint" id="hint"></p><div class="pw" id="pw"><svg id="plan" class="pl"><g id="bg"></g><g id="pins"></g></svg></div></section>
+<section class="card"><div class="tabs"><button id="t1">Новая задача</button><button id="t2">Активные (<span id="c2">0</span>)</button><button id="t3">Завершённые (<span id="c3">0</span>)</button><button id="t4">Черновики (<span id="c4">0</span>)</button></div>
+<div id="v1"><label>Название</label><input id="title" oninput="F.title=this.value"><label>Описание конечного результата</label><textarea id="res" oninput="F.res=this.value"></textarea>
+<label>Выдаёт</label><select id="issuer" onchange="F.issuer=this.value"></select>
+<label>Ответственный</label><select id="resp" onchange="F.resp=this.value"></select>
+<label>Члены бригады (исполнители из справочника)</label><div id="crewlist"></div>
+<div class="row"><input id="pname" placeholder="ФИО нового" style="flex:1;min-width:120px"><input id="pmail" type="email" placeholder="Gmail нового" style="flex:1;min-width:140px"><button class="sec" id="pplus">Добавить в справочник</button></div>
+<label>Места на плане (комментарий к каждому пину)</label><div id="pinlist"></div>
+<div id="prepbox"><label>Подготовительные операции (видны только администратору)</label><div id="preplist"></div>
+<div class="row"><input id="pnew" placeholder="Например: приготовить материал, обесточить линию" style="flex:1;min-width:140px"><button id="padd">Добавить</button></div><p class="hint" id="pstat"></p></div>
+<div class="row"><button id="send">Отправить в работу</button><button class="sec" id="savedraft">Сохранить черновик</button><button class="sec" id="clr">Очистить пины</button><button class="sec" id="cancel" hidden>Отмена</button></div></div>
+<div id="v2" hidden></div></section></div>
+
+<div id="people" hidden><div class="card"><h2>Справочник людей</h2><p class="hint">Войти по ссылке может только активный человек из этого списка. Ушедших лучше отключать («Активен»), а не удалять: история и отчёты сохранятся.</p>
+<div class="row" style="margin-top:0"><input id="qn" placeholder="ФИО" style="flex:1;min-width:140px"><input id="qm" type="email" placeholder="Gmail" style="flex:1;min-width:160px"><input id="qp" placeholder="Должность" style="flex:1;min-width:120px"><select id="qr" style="width:auto"><option value="worker">Исполнитель</option><option value="issuer">Выдающий</option><option value="observer">Наблюдатель</option><option value="admin">Администратор</option></select><button id="qadd">Добавить</button></div>
+<div id="plist" style="margin-top:12px"></div></div></div>
+
+<div id="reports" hidden><div class="card"><h2>Отчёты и табель</h2>
+<div class="row tools" style="margin-top:0"><button class="sec" onclick="rpSet(...weekRange(0))">Эта неделя</button><button class="sec" onclick="rpSet(...weekRange(-1))">Прошлая неделя</button><button class="sec" onclick="rpMonth()">Этот месяц</button>
+<span class="hint">с</span><input type="date" id="rfrom" style="width:auto"><span class="hint">по</span><input type="date" id="rto" style="width:auto"><select id="rwho" style="width:auto"><option value="">Все исполнители</option></select><button class="sec" id="rcsv">Выгрузить табель (CSV)</button></div>
+<div id="rout"></div></div></div>
+
+<div id="worker" hidden></div><div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+const SUPA_URL='https://qtxoxymsgjpwvybyhnjh.supabase.co',SUPA_KEY='sb_publishable_lqruNeno4eOJRPQa2KD9ew_zMpTOHpI';
+const ST={draft:'Черновик',assigned:'Назначено',in_progress:'В работе',review:'На приёмке',accepted:'Принято',rejected:'Не принято'};
+const COL={draft:'#8a93a5',assigned:'#8a93a5',in_progress:'#2f6fed',review:'#e0a800',accepted:'#2e9e5b',rejected:'#d6453d'};
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID(),fdt=s=>new Date(s).toLocaleString('ru-RU'),fh=ms=>ms>0?(ms/36e5|0)+':'+String((ms/6e4|0)%60).padStart(2,'0'):'';
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000)}
+const fail=e=>{console.error(e);toast((e&&e.message)||String(e))};
+let sb,me=null,PL=[],P={},sites=[],site=null,planUrl='',planAt=0,T=[],S=[],C=[],PT=[],OPS=[],NOTES=[],W={subs:[],tasks:{},sites:{}},planUrls={},X={},REJ=null;
+let view='tasks',tab_=1,sel=null,selSub=null,delArm=null,pArm=null,zoom=1,wz=1,curW=null,pdf=null,starting=false,busy=false,pOpen=new Set(),rpData=null;
+const newForm=()=>({id:null,title:'',res:'',issuer:'',resp:'',crew:new Set(),pins:[],ops:[]});let F=newForm();
+const isAdmin=()=>me&&me.role==='admin',canManage=()=>me&&['admin','issuer'].includes(me.role),isStaff=()=>me&&me.role!=='worker';
+async function all(q){const o=[];for(let f=0;;f+=1000){const{data,error}=await q().range(f,f+999);if(error)throw error;o.push(...data);if(data.length<1000)break}return o}
+const task=id=>T.find(t=>t.id===id),subsOf=tid=>S.filter(s=>s.task_id===tid).sort((a,b)=>a.n-b.n),crewOf=tid=>C.filter(c=>c.task_id===tid).map(c=>c.person_id);
+const nmp=id=>(P[id]&&P[id].full_name)||'—',isDone=tid=>{const a=subsOf(tid);return a.length>0&&a.every(s=>s.status==='accepted')};
+const cat=t=>t.status==='draft'?'draft':isDone(t.id)?'done':'active',sst=s=>{const t=task(s.task_id);return t&&t.status==='draft'?'draft':s.status};
+const typing=()=>{const a=document.activeElement;return a&&['INPUT','TEXTAREA'].includes(a.tagName)&&a.type!=='file'&&a.type!=='checkbox'&&!a.closest('#v1')};
+
+/* ---------- вход ---------- */
+function showLogin(){me=null;['admin','reports','people','worker','noacc','nav'].forEach(i=>$(i).hidden=true);$('out').hidden=true;$('who').textContent='';$('login').hidden=false}
+$('go').onclick=async()=>{const em=$('em').value.trim().toLowerCase();if(!em)return;$('go').disabled=true;$('lmsg').textContent='';
+ const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0].split('?')[0]}});
+ if(error)console.warn(error);$('lmsg').textContent='Если почта есть в справочнике, ссылка отправлена. Откройте письмо на этом устройстве и нажмите на ссылку.';
+ setTimeout(()=>$('go').disabled=false,15000)};
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function start(){if(starting)return;starting=true;try{
+ const{data,error}=await sb.from('people').select('*');if(error)throw error;
+ const{data:{user}}=await sb.auth.getUser(),em=((user&&user.email)||'').toLowerCase();
+ PL=data;P=Object.fromEntries(PL.map(p=>[p.id,p]));me=PL.find(p=>p.email.toLowerCase()===em&&p.active);
+ $('login').hidden=true;if(!me){$('noacc').hidden=false;$('out').hidden=false;return}
+ $('who').textContent=me.full_name;$('out').hidden=false;
+ if(isStaff()){await loadSites();await loadStaff();view='tasks';buildNav();tab(canManage()?1:2);rpInit()}else{await loadWorker();renderWorker()}
+ setInterval(poll,30000);addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})
+}catch(e){fail(e)}finally{starting=false}}
+async function poll(){if(!me||document.hidden||typing()||busy)return;try{if(isStaff()){await loadStaff();if(Date.now()-planAt>40*6e4)await refreshPlan();if(selSub!==null){const s=subsOf(sel)[selSub];if(s)await loadX(s.id)}render()}else{await loadWorker();if(curW)await loadX(curW);renderWorker()}}catch(e){console.warn(e)}}
+
+/* ---------- данные ---------- */
+async function loadSites(){const{data,error}=await sb.from('sites').select('*').order('created_at');if(error)throw error;sites=data;site=sites.find(s=>site&&s.id===site.id)||sites[0]||null;await refreshPlan()}
+async function refreshPlan(){planUrl='';if(site&&site.plan_path){const{data}=await sb.storage.from('plans').createSignedUrl(site.plan_path,3600);planUrl=(data&&data.signedUrl)||'';planAt=Date.now()}}
+async function loadStaff(){
+ [T,S,C,PT]=await Promise.all([all(()=>sb.from('tasks').select('*').order('id')),all(()=>sb.from('subtasks').select('*').order('id')),all(()=>sb.from('task_crew').select('*').order('task_id').order('person_id')),all(()=>sb.from('person_time').select('*').order('interval_id').order('person_id'))]);
+ if(isAdmin())[OPS,NOTES]=await Promise.all([all(()=>sb.from('prep_ops').select('*').order('id')),all(()=>sb.from('prep_notes').select('*').order('id'))]);
+ const{data}=await sb.from('people').select('*');if(data){PL=data;P=Object.fromEntries(PL.map(p=>[p.id,p]))}}
+async function loadWorker(){const subs=await all(()=>sb.from('subtasks').select('*').order('id')),ids=[...new Set(subs.map(s=>s.task_id))];
+ const tasks=ids.length?await all(()=>sb.from('tasks').select('*').in('id',ids).order('id')):[],sr=await sb.from('sites').select('*');
+ W={subs,tasks:Object.fromEntries(tasks.map(t=>[t.id,t])),sites:Object.fromEntries((sr.data||[]).map(s=>[s.id,s]))}}
+async function loadX(id){const[m,p]=await Promise.all([sb.from('messages').select('*').eq('subtask_id',id).order('created_at'),sb.from('photos').select('*').eq('subtask_id',id).order('taken_at')]);
+ const ph=p.data||[],urls={};if(ph.length){const r=await sb.storage.from('photos').createSignedUrls(ph.map(x=>x.storage_path),3600);(r.data||[]).forEach(u=>urls[u.path]=u.signedUrl)}
+ X[id]={msgs:m.data||[],photos:ph.map(x=>({...x,url:urls[x.storage_path]}))}}
+const shrink=f=>new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):bad(new Error('Не удалось обработать фото')),'image/jpeg',.75)};im.onerror=()=>bad(new Error('Не удалось открыть фото'));im.src=URL.createObjectURL(f)});
+function chatHtml(id){const x=X[id]||{msgs:[]};return `<div class="chat"><b>Чат по этому месту</b>${x.msgs.map(m=>`<div class="msg"><i>${esc(m.author_id===me.id?'Вы':(P[m.author_id]?P[m.author_id].full_name:'Руководитель'))} · ${fdt(m.created_at)}</i>${esc(m.body)}</div>`).join('')||'<div class="hint">Сообщений пока нет.</div>'}<div class="row"><input id="mi${id}" placeholder="Вопрос или ответ" style="flex:1;min-width:120px"><button onclick="say('${id}')">Отправить</button></div></div>`}
+async function say(id){const v=$('mi'+id).value.trim();if(!v)return;try{const{error}=await sb.from('messages').insert({subtask_id:id,author_id:me.id,body:v});if(error)throw error;await loadX(id);if(isStaff())render();else renderWorker()}catch(e){fail(e)}}
+async function rpc(fn,args){const{error}=await sb.rpc(fn,args);if(error)throw error}
+
+/* ---------- план ---------- */
+const dims=()=>({W:(site&&site.plan_w)||600,H:(site&&site.plan_h)||400});
+const planBg=()=>{const{W,H}=dims();return planUrl?`<image href="${esc(planUrl)}" width="${W}" height="${H}"/>`:`<text x="20" y="40" font-size="16" fill="var(--mut)">План не загружен. Нажмите «Импорт плана».</text>`};
+function pin(x,y,n,c,hl,z){return `<g transform="translate(${x} ${y}) scale(${(hl?1.35:1)/z})"><path d="M0 0c-14-16-14-22-14-26a14 14 0 1 1 28 0c0 4 0 10-14 26z" fill="${c}" stroke="${hl?'#2f6fed':'#fff'}" stroke-width="${hl?3:2}"/><text y="-21" style="font:700 13px system-ui;fill:#fff;text-anchor:middle;pointer-events:none">${n}</text></g>`}
+function drawPlan(){const{W,H}=dims(),s=$('plan');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.width=W*zoom+'px';s.style.height=H*zoom+'px';$('bg').innerHTML=planBg();drawPins()}
+function setZ(z){zoom=Math.min(8,Math.max(.03,z));drawPlan()}function zm(k){setZ(zoom*k)}function fit(){setZ(($('pw').clientWidth-2)/dims().W)}
+function visPins(){if(tab_===1)return F.pins.map(p=>({n:p.n,x:p.x,y:p.y,c:COL[p.status||'draft'],h:false}));return(sel?subsOf(sel):[]).map((s,i)=>({n:s.n,x:s.x,y:s.y,c:COL[sst(s)],h:i===selSub}))}
+function drawPins(){$('pins').innerHTML=visPins().map(p=>pin(p.x,p.y,p.n,p.h?'#7c4dff':p.c,p.h,zoom)).join('');
+ $('hint').textContent=!site?'Создайте объект кнопкой «+ Объект».':tab_===1?(F.id?'Редактирование: на плане только пины этой задачи. Нажмите на план, чтобы добавить пин.':'Подготовка задачи: на плане только её пины. Нажмите на план, чтобы поставить пин.'):(sel?'На плане пины выбранной задачи.':'Выберите задачу в списке, чтобы увидеть её места на плане.')}
+$('plan').addEventListener('click',e=>{const s=$('plan'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());
+ if(tab_!==1){const a=sel?subsOf(sel):[];let b=-1,bd=1e9;a.forEach((u,i)=>{const d=Math.hypot(u.x-q.x,u.y-14/zoom-q.y);if(d<bd){bd=d;b=i}});if(b>=0&&bd*zoom<26)selS(sel,b);return}
+ if(!canManage()||!site)return;if(!planUrl){toast('Сначала загрузите план объекта.');return}
+ F.pins.push({n:Math.max(0,...F.pins.map(d=>d.n))+1,x:Math.round(q.x),y:Math.round(q.y),comment:''});renderForm()});
+$('siteSel').onchange=async()=>{site=sites.find(s=>s.id===$('siteSel').value);sel=null;selSub=null;F=newForm();await refreshPlan();tab(tab_);fit()};
+$('newSiteBtn').onclick=()=>{$('newSite').hidden=!$('newSite').hidden};
+$('siteAdd').onclick=async()=>{const n=$('sn').value.trim();if(!n){toast('Введите название объекта.');return}try{const{data,error}=await sb.from('sites').insert({org_id:me.org_id,name:n,address:$('sa').value.trim()}).select().single();if(error)throw error;sites.push(data);site=data;planUrl='';$('sn').value=$('sa').value='';$('newSite').hidden=true;sel=null;F=newForm();tab(1)}catch(e){fail(e)}};
+$('impBtn').onclick=()=>{if(!site){toast('Сначала создайте объект.');return}if(!canManage()){toast('Нет прав.');return}$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{if(f.type==='application/pdf')await loadPdf(f);else{pdf=null;$('pgbox').hidden=true;const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,bad)=>{im.onload=ok;im.onerror=()=>bad(new Error('Не удалось открыть изображение'));im.src=u});await setPlan(f,im.naturalWidth,im.naturalHeight,f.type==='image/png'?'png':'jpg')}}catch(x){fail(x)}};
+async function setPlan(blob,w,h,ext){toast('Загружаю план…');const path=`${me.org_id}/${site.id}/plan.${ext}`;
+ const up=await sb.storage.from('plans').upload(path,blob,{upsert:true,contentType:blob.type||'image/jpeg'});if(up.error)throw up.error;
+ const r=await sb.from('sites').update({plan_path:path,plan_w:w,plan_h:h}).eq('id',site.id).select().single();if(r.error)throw r.error;
+ site=r.data;sites=sites.map(s=>s.id===site.id?site:s);await refreshPlan();drawPlan();fit();toast('План загружен.')}
+const loadScript=u=>new Promise((ok,bad)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>bad(new Error('библиотека PDF недоступна'));document.head.appendChild(s)});
+async function loadPdf(f){if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;$('pg').max=pdf.numPages;$('pg').value=1;$('pgn').textContent=pdf.numPages;$('pgbox').hidden=false;await showPage(1)}
+async function showPage(n){const p=await pdf.getPage(n),v0=p.getViewport({scale:1}),sc=Math.min(2.5,6000/Math.max(v0.width,v0.height)),v=p.getViewport({scale:sc}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+ await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));await setPlan(b,c.width,c.height,'jpg')}
+$('pg').onchange=()=>{const n=Math.min(pdf.numPages,Math.max(1,+$('pg').value||1));$('pg').value=n;showPage(n).catch(fail)};
+
+/* ---------- форма задачи ---------- */
+const locked=()=>!!F.id&&task(F.id)&&task(F.id).status==='issued',prepOk=()=>F.ops.every(o=>o.done);
+function renderForm(){const lk=locked();$('title').value=F.title;$('res').value=F.res;
+ $('t1').textContent=F.id?'Редактирование':'Новая задача';$('send').textContent=lk?'Сохранить изменения':'Отправить в работу';$('savedraft').hidden=lk;$('cancel').hidden=!F.id;
+ const iss=PL.filter(p=>p.active&&['admin','issuer'].includes(p.role));if(!F.issuer)F.issuer=me.id;$('issuer').innerHTML=iss.map(p=>`<option value="${p.id}" ${p.id===F.issuer?'selected':''}>${esc(p.full_name)}</option>`).join('');
+ const ws=PL.filter(p=>p.role==='worker'&&(p.active||F.crew.has(p.id))).sort((a,b)=>a.full_name.localeCompare(b.full_name,'ru'));
+ $('crewlist').innerHTML=ws.length?ws.map(p=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="checkbox" style="width:20px;height:20px;flex:none" ${F.crew.has(p.id)?'checked':''} onchange="crewTog('${p.id}',this.checked)"><span>${esc(p.full_name)} <span class="hint">${esc(p.email)}${p.position?' · '+esc(p.position):''}${p.active?'':' · не активен'}</span></span></label>`).join(''):'<p class="hint">В справочнике нет исполнителей. Добавьте человека ниже.</p>';
+ if(!F.crew.has(F.resp))F.resp=[...F.crew][0]||'';$('resp').innerHTML=[...F.crew].map(id=>`<option value="${id}" ${id===F.resp?'selected':''}>${esc(nmp(id))}</option>`).join('')||'<option value="">Сначала выберите членов бригады</option>';
+ $('pinlist').innerHTML=F.pins.length?F.pins.map((p,i)=>`<div class="pinrow"><span class="dot" style="background:${COL[p.status||'draft']}">${p.n}</span><input placeholder="Например: высота 2,4 м, 3 этаж" value="${esc(p.comment)}" oninput="F.pins[${i}].comment=this.value">${!p.status||['assigned','rejected'].includes(p.status)?`<button class="sec" onclick="delPin(${i})" aria-label="Удалить пин">×</button>`:''}</div>`).join('')+(F.pins.length>1?'<p class="hint">Пинов больше одного: задача разобьётся на подзадачи.</p>':''):'<p class="hint">Пока ни одного пина.</p>';
+ $('prepbox').hidden=!isAdmin();renderPrep();drawPins()}
+function crewTog(id,v){v?F.crew.add(id):F.crew.delete(id);renderForm()}
+function delPin(i){F.pins.splice(i,1);renderForm()}
+function renderPrep(){const lk=locked(),n=F.ops.filter(o=>o.done).length;
+ $('preplist').innerHTML=F.ops.map((o,i)=>`<div style="margin-top:6px"><div class="pinrow"><input type="checkbox" style="width:22px;height:22px;flex:none" ${o.done?'checked':''} ${lk?'disabled':''} onchange="prepDone(${i},this.checked)" aria-label="Выполнено"><input value="${esc(o.text)}" ${lk?'disabled':''} onchange="F.ops[${i}].text=this.value"><button class="sec" onclick="prepOpen('${o.id}')">Заметки (${o.notes.length})</button>${lk?'':`<button class="sec" onclick="prepDel(${i})" aria-label="Удалить операцию">×</button>`}</div>`+(pOpen.has(o.id)?`<div style="margin-left:30px">${o.notes.map(m=>`<div class="msg"><i>${fdt(m.created_at)}</i>${esc(m.body)}</div>`).join('')||'<div class="hint">Заметок пока нет.</div>'}${lk?'':`<div class="row"><input id="pn_${o.id}" placeholder="Заметка о ходе подготовки" style="flex:1"><button onclick="prepNote(${i})">Добавить</button></div>`}</div>`:'')+'</div>').join('')||'<p class="hint">Операций пока нет.</p>';
+ $('padd').hidden=$('pnew').hidden=lk;$('pstat').textContent=F.ops.length?`Выполнено ${n} из ${F.ops.length}`+(prepOk()||lk?'':'. Пока не выполнены все операции, задачу можно только сохранить в черновики.'):'Операции не заданы.';
+ $('send').disabled=isAdmin()&&!lk&&!prepOk()}
+function prepDone(i,v){F.ops[i].done=v;renderPrep()}function prepDel(i){F.ops.splice(i,1);renderPrep()}
+function prepOpen(id){pOpen.has(id)?pOpen.delete(id):pOpen.add(id);renderPrep()}
+function prepNote(i){const o=F.ops[i],v=$('pn_'+o.id).value.trim();if(!v)return;o.notes.push({id:uid(),body:v,created_at:new Date().toISOString(),author_id:me.id});renderPrep()}
+$('padd').onclick=()=>{const v=$('pnew').value.trim();if(!v)return;F.ops.push({id:uid(),text:v,done:false,notes:[]});$('pnew').value='';renderPrep()};
+$('clr').onclick=()=>{F.pins=F.pins.filter(p=>p.status&&!['assigned','rejected'].includes(p.status));renderForm()};
+$('cancel').onclick=()=>{F=newForm();renderForm();tab(2)};
+$('send').onclick=()=>saveTask(true);$('savedraft').onclick=()=>saveTask(false);
+async function addPerson(n,m,pos,role){n=n.trim();m=m.trim().toLowerCase();if(!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){toast('Укажите ФИО и корректную почту.');return null}
+ if(PL.some(p=>p.email.toLowerCase()===m)){toast('Такой человек уже есть в справочнике.');return null}
+ const{data,error}=await sb.from('people').insert({org_id:me.org_id,email:m,full_name:n,position:pos||null,role,active:true}).select().single();if(error){fail(error);return null}
+ PL.push(data);P[data.id]=data;return data}
+$('pplus').onclick=async()=>{if(!isAdmin()){toast('Добавлять людей может только администратор.');return}const p=await addPerson($('pname').value,$('pmail').value,'','worker');if(p){F.crew.add(p.id);$('pname').value=$('pmail').value='';renderForm()}};
+function editT(id){const t=task(id);F=newForm();F.id=id;F.title=t.title;F.res=t.result_text;F.issuer=t.issuer_id||'';F.resp=t.responsible_id||'';F.crew=new Set(crewOf(id));
+ F.pins=subsOf(id).map(s=>({id:s.id,n:s.n,x:Number(s.x),y:Number(s.y),comment:s.comment,status:t.status==='draft'?null:s.status}));
+ F.ops=OPS.filter(o=>o.task_id===id).sort((a,b)=>a.position-b.position).map(o=>({id:o.id,text:o.text,done:o.done,notes:NOTES.filter(n=>n.op_id===o.id).map(n=>({id:n.id,body:n.body,created_at:n.created_at,author_id:n.author_id}))}));
+ sel=id;selSub=null;tab(1)}
+async function saveTask(issue){if(busy)return;
+ if(!F.title.trim()){toast('Введите название задачи.');return}if(!F.pins.length){toast('Поставьте на плане хотя бы один пин.');return}if(!F.crew.size){toast('Выберите исполнителей из списка.');return}
+ if(!F.crew.has(F.resp))F.resp=[...F.crew][0];const wasDraft=!F.id||task(F.id).status==='draft';
+ if(issue&&wasDraft&&isAdmin()&&!prepOk()){toast('Выполнены не все подготовительные операции.');return}
+ busy=true;try{const f={title:F.title.trim(),result_text:F.res,issuer_id:F.issuer||me.id,responsible_id:F.resp};let tid=F.id,r;
+  if(!tid){r=await sb.from('tasks').insert({org_id:me.org_id,site_id:site.id,status:'draft',...f}).select().single();if(r.error)throw r.error;tid=r.data.id}
+  else{r=await sb.from('tasks').update(f).eq('id',tid);if(r.error)throw r.error}
+  r=await sb.from('task_crew').delete().eq('task_id',tid);if(r.error)throw r.error;
+  r=await sb.from('task_crew').insert([...F.crew].map(person_id=>({task_id:tid,person_id})));if(r.error)throw r.error;
+  for(const o of S.filter(s=>s.task_id===tid))if(!F.pins.some(p=>p.id===o.id)){r=await sb.from('subtasks').delete().eq('id',o.id);if(r.error)throw r.error}
+  for(const p of F.pins){const row={n:p.n,x:p.x,y:p.y,comment:p.comment||''};r=p.id?await sb.from('subtasks').update(row).eq('id',p.id):await sb.from('subtasks').insert({task_id:tid,...row});if(r.error)throw r.error}
+  if(isAdmin()&&wasDraft){for(const o of OPS.filter(o=>o.task_id===tid))if(!F.ops.some(x=>x.id===o.id)){r=await sb.from('prep_ops').delete().eq('id',o.id);if(r.error)throw r.error}
+   if(F.ops.length){r=await sb.from('prep_ops').upsert(F.ops.map((o,i)=>({id:o.id,task_id:tid,position:i,text:o.text,done:o.done})));if(r.error)throw r.error;
+    const nn=F.ops.flatMap(o=>o.notes.map(n=>({id:n.id,op_id:o.id,author_id:n.author_id,body:n.body,created_at:n.created_at})));if(nn.length){r=await sb.from('prep_notes').upsert(nn);if(r.error)throw r.error}}}
+  if(issue&&wasDraft){r=await sb.from('tasks').update({status:'issued'}).eq('id',tid);if(r.error)throw r.error}
+  await loadStaff();sel=tid;selSub=null;F=newForm();tab(issue?2:4);toast(issue?'Задача выдана.':'Сохранено.')
+ }catch(e){fail(e)}finally{busy=false}}
+async function delT(id){if(isDone(id)){toast('Завершённые задачи удалять нельзя.');delArm=null;render();return}try{const{error}=await sb.from('tasks').delete().eq('id',id);if(error)throw error;if(sel===id)sel=null;delArm=null;await loadStaff();render();drawPins()}catch(e){fail(e)}}
+
+/* ---------- список задач (руководитель) ---------- */
+function selT(id){sel=id;selSub=null;render();drawPins()}
+async function selS(id,i){selSub=(id===sel&&i===selSub)?null:i;sel=id;if(selSub!==null){const s=subsOf(id)[i];if(s&&sst(s)!=='draft'){try{await loadX(s.id)}catch(e){console.warn(e)}}}render();drawPins();const s=subsOf(id)[i],el=s&&document.getElementById('s'+s.id);if(el)el.scrollIntoView({block:'nearest'})}
+async function decide(id,ok){try{if(ok)await rpc('issuer_accept',{sid:id});else{const r=$('c'+id).value.trim();if(!r){toast('Укажите причину.');return}await rpc('issuer_reject',{sid:id,reason:r})}await loadStaff();render();drawPins()}catch(e){fail(e)}}
+const ivsOf=sid=>{const m={};PT.filter(r=>r.subtask_id===sid).forEach(r=>m[r.interval_id]=r);return Object.values(m)};
+function timeLine(s){const a=ivsOf(s.id);if(!a.length)return '';const ms=a.reduce((t,r)=>t+(Date.parse(r.ended_at)-Date.parse(r.started_at)),0);return `<div class="hint">Время работы: ${fh(ms)||'0:00'}${a.some(r=>r.is_open)?' (идёт)':''}</div>`}
+function renderAdmin(){const ts=T.filter(t=>site&&t.site_id===site.id),ct={active:[],done:[],draft:[]};ts.forEach(t=>ct[cat(t)].push(t));
+ $('c2').textContent=ct.active.length;$('c3').textContent=ct.done.length;$('c4').textContent=ct.draft.length;const L=tab_===3?ct.done:tab_===4?ct.draft:ct.active,man=canManage();
+ $('v2').innerHTML=L.length?L.map(t=>{const A=subsOf(t.id),isD=t.status==='draft',ops=OPS.filter(o=>o.task_id===t.id).sort((a,b)=>a.position-b.position),done=isDone(t.id);
+  return `<div class="task${t.id===sel?' sel':''}"><div class="th" onclick="selT('${t.id}')"><b>${esc(t.title)}</b>${isD?' <span class="badge" style="background:#8a93a5">Черновик</span>':''}<div class="hint">Выдал: ${esc(nmp(t.issuer_id))}<br>Ответственный: ${esc(nmp(t.responsible_id))}<br>Бригада: ${esc(crewOf(t.id).map(nmp).join(', '))}<br>Результат: ${esc(t.result_text)}</div></div>`+
+  (ops.length?`<details><summary class="hint">Подготовка: ${ops.filter(o=>o.done).length} из ${ops.length}</summary>${ops.map(o=>`<div class="log">${o.done?'✓':'○'} ${esc(o.text)}</div>${NOTES.filter(n=>n.op_id===o.id).map(n=>`<div class="log" style="margin-left:14px">— ${esc(n.body)} (${fdt(n.created_at)})</div>`).join('')}`).join('')}</details>`:'')+
+  (man?`<div class="row" style="margin-top:6px">${done?'':`<button class="sec" onclick="editT('${t.id}')">${isD?'Редактировать черновик':'Редактировать'}</button>`}${done?'<span class="hint">Завершённую задачу удалить нельзя</span>':delArm===t.id?`<button class="no" onclick="delT('${t.id}')">Удалить безвозвратно</button><button class="sec" onclick="delArm=null;render()">Отмена</button>`:`<button class="sec" onclick="delArm='${t.id}';render()">Удалить</button>`}</div>`:'')+
+  A.map((s,i)=>{const o=t.id===sel&&i===selSub,st=sst(s),x=X[s.id];return `<div class="sub${o?' open':''}" id="s${s.id}"><div class="sh" onclick="selS('${t.id}',${i})"><span class="dot" style="background:${o?'#7c4dff':COL[st]}">${s.n}</span> <span class="badge" style="background:${COL[st]}">${ST[st]}</span> ${esc(s.comment)||'без комментария'}</div>`+
+   (o?`<div class="det"><div class="hint">Результат задачи: ${esc(t.result_text)}</div>${timeLine(s)}${s.reject_reason&&st==='rejected'?`<div class="hint" style="color:var(--no)">Не принято: ${esc(s.reject_reason)}</div>`:''}${x?x.photos.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener"><img class="ph" src="${esc(p.url)}" alt="Фото результата"></a><div class="hint">Снято: ${fdt(p.taken_at)}</div>`).join(''):''}${st!=='draft'?chatHtml(s.id):''}${man&&st==='review'?`<textarea id="c${s.id}" placeholder="Причина, если не принимаете" style="margin-top:8px"></textarea><div class="row"><button class="ok" onclick="decide('${s.id}',1)">Принять</button><button class="no" onclick="decide('${s.id}',0)">Не принято</button></div>`:''}</div>`:'')+`</div>`}).join('')+`</div>`}).join(''):`<p class="hint">${tab_===3?'Завершённых задач пока нет.':tab_===4?'Черновиков нет.':'Активных задач нет.'}</p>`}
+function tab(n){tab_=n;$('v1').hidden=n!==1;$('v2').hidden=n===1;[1,2,3,4].forEach(i=>$('t'+i).className=n===i?'on':'');$('t1').hidden=!canManage();
+ $('siteSel').innerHTML=sites.map(s=>`<option value="${s.id}" ${site&&s.id===site.id?'selected':''}>${esc(s.name)}${s.address?' · '+esc(s.address):''}</option>`).join('')||'<option>Нет объектов</option>';
+ if(n===1)renderForm();render();drawPlan()}
+[1,2,3,4].forEach(i=>$('t'+i).onclick=()=>tab(i));
+
+/* ---------- справочник ---------- */
+const pupd=async(id,k,v)=>{const{error}=await sb.from('people').update({[k]:v}).eq('id',id);if(error){fail(error);return}P[id][k]=v};
+async function pdel(id){try{const{error}=await sb.from('people').delete().eq('id',id);if(error){toast('Нельзя удалить: человек есть в задачах. Отключите его («Активен»).');pArm=null;renderPeople();return}PL=PL.filter(p=>p.id!==id);delete P[id];pArm=null;renderPeople()}catch(e){fail(e)}}
+$('qadd').onclick=async()=>{const p=await addPerson($('qn').value,$('qm').value,$('qp').value,$('qr').value);if(p){$('qn').value=$('qm').value=$('qp').value='';renderPeople()}};
+function renderPeople(){const A=[...PL].sort((a,b)=>a.full_name.localeCompare(b.full_name,'ru')),cnt=id=>new Set(C.filter(c=>c.person_id===id).map(c=>c.task_id)).size,R={worker:'Исполнитель',issuer:'Выдающий',observer:'Наблюдатель',admin:'Администратор'},btn='style="min-height:32px;padding:4px 10px"';
+ $('plist').innerHTML=A.length?`<div class="scroll"><table class="tbl"><tr><th>ФИО</th><th>Gmail</th><th>Должность</th><th>Роль</th><th>Активен</th><th>Задач</th><th></th></tr>${A.map(p=>`<tr><td><input value="${esc(p.full_name)}" onchange="pupd('${p.id}','full_name',this.value.trim()||this.defaultValue)"></td><td>${esc(p.email)}</td><td><input value="${esc(p.position||'')}" onchange="pupd('${p.id}','position',this.value.trim()||null)"></td><td><select style="width:auto" ${p.id===me.id?'disabled':''} onchange="pupd('${p.id}','role',this.value)">${Object.keys(R).map(k=>`<option value="${k}" ${p.role===k?'selected':''}>${R[k]}</option>`).join('')}</select></td><td><input type="checkbox" style="width:20px;height:20px;min-width:0" ${p.active?'checked':''} ${p.id===me.id?'disabled':''} onchange="pupd('${p.id}','active',this.checked)" aria-label="Активен"></td><td>${cnt(p.id)}</td><td>${p.id===me.id?'':pArm===p.id?`<button class="no" ${btn} onclick="pdel('${p.id}')">Удалить?</button> <button class="sec" ${btn} onclick="pArm=null;renderPeople()">Нет</button>`:`<button class="sec" ${btn} onclick="pArm='${p.id}';renderPeople()">Удалить</button>`}</td></tr>`).join('')}</table></div>`:'<p class="hint">Справочник пуст.</p>'}
+
+/* ---------- отчёты ---------- */
+const dstr=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+function weekRange(o){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+o*7);const e=new Date(d);e.setDate(e.getDate()+6);return[d,e]}
+function rpSet(a,b,q){$('rfrom').value=dstr(a);$('rto').value=dstr(b);if(!q)renderReports()}
+function rpMonth(){const d=new Date();rpSet(new Date(d.getFullYear(),d.getMonth(),1),new Date(d.getFullYear(),d.getMonth()+1,0))}
+function rpInit(){rpSet(...weekRange(0),true);$('rcsv').onclick=csv;$('rfrom').onchange=$('rto').onchange=$('rwho').onchange=renderReports}
+function bars(lab,val,f){const mx=Math.max(...val,1),n=lab.length,w=Math.max(320,n*40),h=130,bw=w/n-8;return `<div class="scroll"><svg viewBox="0 0 ${w} ${h+30}" style="width:100%;min-width:${Math.min(w,640)}px" role="img">`+val.map((v,i)=>{const bh=v/mx*h,x=i*(w/n)+4;return `<rect x="${x}" y="${h-bh}" width="${bw}" height="${bh}" fill="var(--ac)" rx="3"/><text x="${x+bw/2}" y="${h+14}" font-size="10" fill="var(--mut)" text-anchor="middle">${esc(lab[i])}</text>${v?`<text x="${x+bw/2}" y="${h-bh-3}" font-size="10" fill="var(--tx)" text-anchor="middle">${f(v)}</text>`:''}`}).join('')+'</svg></div>'}
+async function renderReports(){const f=$('rfrom').value,t=$('rto').value;if(!f||!t)return;
+ if(isAdmin()&&REJ===null){try{REJ=new Set((await all(()=>sb.from('audit_log').select('id,row_id').eq('tbl','subtasks').filter('new_row->>status','eq','rejected').order('id'))).map(r=>r.row_id))}catch(e){REJ=new Set();console.warn(e)}}
+ const P0=new Date(f+'T00:00:00').getTime(),e=new Date(t+'T00:00:00');e.setDate(e.getDate()+1);const P1=e.getTime();if(P1<=P0){$('rout').innerHTML='<p class="hint">Проверьте даты периода.</p>';return}
+ const ppl=[...new Set(PT.map(r=>r.person_id))].sort((a,b)=>nmp(a).localeCompare(nmp(b),'ru')),ws=$('rwho'),keep=ws.value;ws.innerHTML='<option value="">Все исполнители</option>'+ppl.map(p=>`<option value="${p}">${esc(nmp(p))}</option>`).join('');ws.value=ppl.includes(keep)?keep:'';
+ const who=ws.value,days=[];for(let d=new Date(P0);d.getTime()<P1&&days.length<62;d.setDate(d.getDate()+1))days.push(d.getTime());
+ const H={},sh={},seen={};PT.forEach(r=>{const a=Date.parse(r.started_at),b=Date.parse(r.ended_at),o=Math.min(b,P1)-Math.max(a,P0);if(o>0&&!seen[r.interval_id]){seen[r.interval_id]=1;sh[r.subtask_id]=(sh[r.subtask_id]||0)+o}
+  if(who&&r.person_id!==who)return;days.forEach((d,k)=>{const en=k+1<days.length?days[k+1]:P1,x=Math.min(b,en)-Math.max(a,d);if(x>0)(H[r.person_id]=H[r.person_id]||days.map(()=>0))[k]+=x})});
+ const last={};PT.forEach(r=>{last[r.subtask_id]=Math.max(last[r.subtask_id]||0,Date.parse(r.ended_at))});
+ const inP=x=>x>=P0&&x<P1,mem=(s,p)=>C.some(c=>c.task_id===s.task_id&&c.person_id===p),rj=s=>REJ?REJ.has(s.id):s.status==='rejected',real=s=>{const tk=task(s.task_id);return tk&&tk.status==='issued'};
+ const S_=S.filter(s=>real(s)&&(!who||mem(s,who))&&(sh[s.id]||(last[s.id]&&inP(last[s.id])))),fin=S_.filter(s=>(s.status==='review'||s.status==='accepted')&&last[s.id]&&inP(last[s.id])),acc=fin.filter(s=>s.status==='accepted'),first=acc.filter(s=>!rj(s)),act=S_.filter(s=>['assigned','in_progress','rejected'].includes(s.status));
+ const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',sum=r=>r.reduce((a,b)=>a+b,0),tot=sum(Object.values(H).map(sum)),rows=Object.keys(H).sort((a,b)=>nmp(a).localeCompare(nmp(b),'ru')),pr=[...new Set([...rows,...S_.flatMap(s=>crewOf(s.task_id))])].filter(p=>!who||p===who).sort((a,b)=>nmp(a).localeCompare(nmp(b),'ru')),lb=d=>new Date(d).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+ rpData={H,days};const kpi=(a,b)=>`<div class="kpi"><b>${a}</b><span class="hint">${b}</span></div>`;
+ const list=a=>a.length?`<div class="scroll"><table class="tbl"><tr><th>Задание</th><th>Место</th><th>Бригада</th><th>Часы (время задания)</th><th>Статус</th></tr>${a.map(s=>{const tk=task(s.task_id);return `<tr><td>${esc(tk.title)}</td><td>${s.n}: ${esc(s.comment)||'—'}</td><td>${esc(crewOf(s.task_id).map(nmp).join(', '))}</td><td>${fh(sh[s.id])||'—'}</td><td><span class="badge" style="background:${COL[s.status]}">${ST[s.status]}</span></td></tr>`}).join('')}</table></div>`:'<p class="hint">Нет заданий.</p>';
+ $('rout').innerHTML=`<div class="cards">${kpi(fh(tot)||'0:00','человеко-часов по системе')}${kpi(fin.length,'заданий завершено')}${kpi(acc.length,'из них принято')}${kpi(REJ?pc(first.length,acc.length):'—','принято с первого раза')}${kpi(S_.filter(rj).length,REJ?'были не приняты':'сейчас не приняты')}${kpi(act.length,'активных')}</div>
+ <h3>Часы по дням (все выбранные люди)</h3>${bars(days.map(lb),days.map((_,k)=>rows.reduce((a,p)=>a+H[p][k],0)),fh)}
+ <h3>Часы по исполнителям</h3>${rows.length?bars(rows.map(p=>nmp(p).split(' ')[0]),rows.map(p=>sum(H[p])),fh):'<p class="hint">Нет данных за период.</p>'}
+ <h3>Табель (часы:минуты). Время задания учитывается каждому члену бригады</h3>${rows.length?`<div class="scroll"><table class="tbl"><tr><th>Исполнитель</th>${days.map(d=>`<th>${lb(d)}</th>`).join('')}<th>Итого</th></tr>${rows.map(p=>`<tr><td>${esc(nmp(p))}</td>${H[p].map(x=>`<td>${fh(x)}</td>`).join('')}<td><b>${fh(sum(H[p]))}</b></td></tr>`).join('')}</table></div>`:'<p class="hint">За период нет отработанного времени.</p>'}
+ <h3>Занятость и эффективность</h3><div class="scroll"><table class="tbl"><tr><th>Исполнитель</th><th>Часы</th><th>Завершено</th><th>Принято</th><th>Не принято</th><th>Активных</th><th>С первого раза</th></tr>${pr.map(p=>{const a=S_.filter(s=>mem(s,p)),fi=fin.filter(s=>mem(s,p)),ac=fi.filter(s=>s.status==='accepted');return `<tr><td>${esc(nmp(p))}</td><td>${H[p]?fh(sum(H[p])):'0:00'}</td><td>${fi.length}</td><td>${ac.length}</td><td>${a.filter(rj).length}</td><td>${a.filter(s=>['assigned','in_progress','rejected'].includes(s.status)).length}</td><td>${REJ?pc(ac.filter(s=>!rj(s)).length,ac.length):'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="hint">Нет данных.</td></tr>'}</table></div>
+ <h3>Завершённые за период</h3>${list(fin)}<h3>Активные и незавершённые</h3>${list(act)}`}
+function csv(){if(!rpData)return;const{H,days}=rpData,c=x=>(x/36e5).toFixed(2).replace('.',','),L=[['Исполнитель','Почта',...days.map(d=>new Date(d).toLocaleDateString('ru-RU')),'Итого, ч'].join(';')];
+ Object.keys(H).sort().forEach(p=>L.push([nmp(p),(P[p]||{}).email||'',...H[p].map(c),c(H[p].reduce((a,b)=>a+b,0))].join(';')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='tabel_'+$('rfrom').value+'_'+$('rto').value+'.csv';a.click()}
+
+/* ---------- исполнитель ---------- */
+const mineSubs=()=>W.subs.filter(s=>['assigned','in_progress','rejected'].includes(s.status));
+async function wplanUrl(siteId){const s=W.sites[siteId];if(!s||!s.plan_path)return '';const c=planUrls[siteId];if(c&&Date.now()-c.at<40*6e4)return c.url;const{data}=await sb.storage.from('plans').createSignedUrl(s.plan_path,3600);planUrls[siteId]={url:(data&&data.signedUrl)||'',at:Date.now()};return planUrls[siteId].url}
+function wopen(id){curW=id;wz=1;(async()=>{try{await loadX(id)}catch(e){console.warn(e)}renderWorker()})()}
+async function wStart(id){try{await rpc('worker_start',{sid:id});try{localStorage.setItem('st_'+id,String(Date.now()))}catch(e){}await loadWorker();await loadX(id);renderWorker()}catch(e){fail(e)}}
+async function wFinish(id){try{await rpc('worker_finish',{sid:id});await loadWorker();curW=null;renderWorker();toast('Отправлено на приёмку.')}catch(e){fail(e)}}
+async function wPhoto(id,inp){const f=inp.files[0];if(!f)return;try{toast('Загружаю фото…');const b=await shrink(f),path=`${me.org_id}/${id}/${uid()}.jpg`;
+ let r=await sb.storage.from('photos').upload(path,b,{contentType:'image/jpeg'});if(r.error)throw r.error;
+ r=await sb.from('photos').insert({subtask_id:id,storage_path:path,uploaded_by:me.id});if(r.error)throw r.error;await loadX(id);renderWorker();toast('Фото загружено.')}catch(e){fail(e)}}
+async function renderWorker(){$('nav').hidden=true;$('worker').hidden=false;const w=$('worker');
+ if(!curW){const A=mineSubs();w.innerHTML=`<h2>Нужно сделать</h2>`+(A.length?A.map(s=>{const t=W.tasks[s.task_id]||{};return `<div class="card item" onclick="wopen('${s.id}')"><span class="badge" style="background:${COL[s.status]}">${ST[s.status]}</span><b>${esc(t.title)}</b><div class="hint">Место ${s.n}: ${esc(s.comment)}</div>${s.status==='rejected'?`<div class="hint" style="color:var(--no)">Не принято: ${esc(s.reject_reason||'')}</div>`:''}</div>`}).join(''):'<p class="hint">Сейчас заданий нет. Новые появятся здесь после выдачи руководителем.</p>');return}
+ const s=W.subs.find(x=>x.id===curW);if(!s||!mineSubs().includes(s)){curW=null;return renderWorker()}
+ const t=W.tasks[s.task_id]||{},st=W.sites[t.site_id]||{},x=X[s.id]||{msgs:[],photos:[]},pw=st.plan_w||600,ph=st.plan_h||400,url=await wplanUrl(t.site_id);
+ let ls=0;try{ls=+localStorage.getItem('st_'+s.id)||0}catch(e){}const hasPhoto=x.photos.some(p=>!ls||Date.parse(p.taken_at)>=ls-5000);
+ const act=s.status==='in_progress'?`<p><b>Задание в работе.</b></p><label>Фото результата (обязательно)</label><input type="file" accept="image/*" capture="environment" onchange="wPhoto('${s.id}',this)">${x.photos.length?`<img class="ph" src="${esc(x.photos[x.photos.length-1].url)}" alt="Фото результата">`:''}<div class="row"><button class="big ok" ${hasPhoto?'':'disabled'} onclick="wFinish('${s.id}')">Закончил и отправить на приёмку</button></div>${hasPhoto?'':'<div class="hint">Кнопка станет активной после фото.</div>'}`
+  :`${s.status==='rejected'?`<p style="color:var(--no)"><b>Не принято:</b> ${esc(s.reject_reason||'')}</p>`:''}<button class="big" onclick="wStart('${s.id}')">${s.status==='rejected'?'Начать заново':'Начал'}</button>`;
+ w.innerHTML=`<button class="sec" onclick="curW=null;renderWorker()">← Назад</button><div class="card" style="margin-top:10px"><span class="badge" style="background:${COL[s.status]}">${ST[s.status]}</span><b>${esc(t.title)}</b><div class="hint">Объект: ${esc(st.name||'')}${st.address?', '+esc(st.address):''}<br>Место ${s.n}: ${esc(s.comment)}</div><p><b>Результат, после которого можно завершить:</b><br>${esc(t.result_text)}</p></div>
+ <div class="card"><b>Моё место на плане</b><div class="row tools"><button class="sec" onclick="wz=Math.max(1,wz*.8);wDraw()">−</button><button class="sec" onclick="wz=Math.min(8,wz*1.25);wDraw()">+</button><span class="hint">Прокручивайте план пальцем</span></div><div class="pw" id="wpw" style="margin-top:8px"><svg id="wplan" class="pl" viewBox="0 0 ${pw} ${ph}"><g>${url?`<image href="${esc(url)}" width="${pw}" height="${ph}"/>`:''}</g><g id="wpn"></g></svg></div></div>
+ <div class="card">${act}</div><div class="card">${chatHtml(s.id)}</div>`;w._pin={x:Number(s.x),y:Number(s.y),n:s.n,pw,ph};wDraw()}
+function wDraw(){const w=$('worker'),p=w._pin,e=$('wplan');if(!p||!e)return;const wd=$('wpw').clientWidth*wz;e.style.width=wd+'px';e.style.height=wd*p.ph/p.pw+'px';$('wpn').innerHTML=pin(p.x,p.y,p.n,'#7c4dff',true,wd/p.pw)}
+
+/* ---------- оболочка ---------- */
+function buildNav(){const n=$('nav');n.hidden=false;n.innerHTML=`<button id="nv1">Задачи</button><button id="nv2">Отчёты</button>`+(isAdmin()?`<button id="nv3">Люди</button>`:'');
+ $('nv1').onclick=()=>setView('tasks');$('nv2').onclick=()=>setView('reports');if(isAdmin())$('nv3').onclick=()=>setView('people');setView('tasks')}
+function setView(v){view=v;$('admin').hidden=v!=='tasks';$('reports').hidden=v!=='reports';$('people').hidden=v!=='people';['nv1','nv2','nv3'].forEach((id,i)=>{const b=$(id);if(b)b.className=['tasks','reports','people'][i]===v?'on':''});render();if(v==='tasks')drawPlan()}
+function render(){if(!me||!isStaff())return;if(view==='tasks'){if(tab_!==1)renderAdmin();else{renderAdmin()}}else if(view==='reports')renderReports();else renderPeople()}
+(async()=>{sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+ sb.auth.onAuthStateChange((ev,s)=>{if(s&&!me&&!starting)start();if(!s&&ev==='SIGNED_OUT')showLogin()});
+ const{data}=await sb.auth.getSession();if(data.session)start();else showLogin()})();
+</script></body></html>
